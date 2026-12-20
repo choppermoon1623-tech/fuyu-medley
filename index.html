@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冬のメドレー ── AIが構成して、演奏まで</title>
+<style>
+  :root{
+    --navy:#1C3057; --enji:#7B1F2E; --navybg:#E8EDF4; --enjibg:#F7ECEA;
+    --ink:#1f2430; --sub:#5a6273; --line:#d5dbe5; --paper:#fbfaf7;
+    --jb:#7B1F2E; --sn:#2F5D8C; --ode:#B07A12; --ht:#2E7D5B; --link:#9aa3b2;
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif; line-height:1.75; font-size:16px; }
+  .wrap{ max-width:760px; margin:0 auto; padding:24px 18px 56px; }
+  header .kicker{ color:var(--enji); font-weight:700; font-size:14px; letter-spacing:.04em; }
+  h1{ margin:4px 0 6px; font-size:32px; line-height:1.3; color:var(--navy); }
+  .lead{ margin:0; color:var(--sub); }
+
+  .player{ margin:22px 0 10px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; box-shadow:0 2px 10px rgba(28,48,87,.06); }
+  .row{ display:flex; align-items:center; gap:14px; }
+  .play{ flex:none; width:64px; height:64px; border-radius:50%; border:none; background:var(--navy); color:#fff; cursor:pointer;
+    display:grid; place-items:center; }
+  .play:hover{ background:#26407a; }
+  .play:focus-visible, .sec:focus-visible, .map:focus-visible{ outline:3px solid #f2b84b; outline-offset:2px; }
+  .play svg{ width:28px; height:28px; fill:#fff; }
+  .now{ flex:1; min-width:0; }
+  .now .lbl{ font-size:13px; color:var(--sub); }
+  .now .nm{ font-weight:700; font-size:19px; color:var(--navy); line-height:1.4; }
+  .time{ flex:none; font-variant-numeric:tabular-nums; color:var(--sub); font-size:14px; }
+
+  .map{ position:relative; margin-top:16px; height:46px; border-radius:8px; overflow:hidden; cursor:pointer; background:#eef1f6; }
+  .map .seg{ position:absolute; top:0; bottom:0; display:flex; align-items:center; justify-content:center; color:#fff;
+    font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; border-right:1px solid rgba(255,255,255,.6); }
+  .map .seg.link{ background:repeating-linear-gradient(45deg,#c3c9d4 0 6px,#d3d8e1 6px 12px); color:#4a5263; }
+  .map .done{ position:absolute; top:0; bottom:0; left:0; background:rgba(0,0,0,.28); pointer-events:none; }
+  .map .head{ position:absolute; top:-2px; bottom:-2px; width:3px; background:#f2b84b; pointer-events:none; }
+  .pins{ position:relative; height:26px; margin-top:4px; }
+  .pin{ position:absolute; transform:translateX(-50%); font-size:12px; font-weight:700; color:var(--enji); white-space:nowrap; }
+  .pin::before{ content:"▲"; display:block; text-align:center; font-size:9px; line-height:1; }
+  .legend{ display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:6px; font-size:13px; color:var(--sub); }
+  .legend i{ display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+
+  h2{ font-size:20px; color:var(--navy); margin:34px 0 10px; padding-bottom:4px; border-bottom:2px solid var(--navy); }
+  .secs{ list-style:none; margin:0; padding:0; }
+  .sec{ display:grid; grid-template-columns:58px 1fr; gap:10px; width:100%; text-align:left; background:#fff; border:1px solid var(--line);
+    border-left:6px solid var(--c,#999); border-radius:10px; padding:10px 12px; margin:0 0 8px; cursor:pointer; font:inherit; color:inherit; }
+  .sec:hover{ background:#f6f8fb; }
+  .sec.on{ background:var(--navybg); box-shadow:0 0 0 2px var(--navy) inset; }
+  .sec .t{ font-variant-numeric:tabular-nums; color:var(--sub); font-size:14px; padding-top:2px; }
+  .sec .h{ font-weight:700; color:var(--navy); }
+  .sec .tag{ display:inline-block; font-size:12px; font-weight:700; color:#fff; background:var(--enji); border-radius:4px; padding:0 6px; margin-left:6px; vertical-align:2px; }
+  .sec .tag.k{ background:var(--sn); }
+  .sec p{ margin:2px 0 0; font-size:15px; color:#3a4152; }
+
+  .points{ display:grid; gap:10px; }
+  .pt{ background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .pt b{ color:var(--enji); }
+  .pt p{ margin:4px 0 0; font-size:15px; }
+  table{ width:100%; border-collapse:collapse; font-size:15px; background:#fff; }
+  th, td{ border-bottom:1px solid var(--line); padding:7px 8px; text-align:left; vertical-align:top; }
+  th{ background:var(--navy); color:#fff; font-weight:700; }
+  .note{ font-size:14px; color:var(--sub); }
+  footer{ margin-top:36px; font-size:13px; color:var(--sub); border-top:1px solid var(--line); padding-top:12px; }
+  @media (max-width:520px){
+    h1{ font-size:26px; }
+    .map .seg span{ display:none; }
+    .pin{ font-size:11px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">AIの回し者 No.148 ── 実験のおまけ</div>
+    <h1>冬のメドレー</h1>
+    <p class="lead">著作権の切れた4曲を、AI（クロコ＝Claude）が<b>構成して、楽譜に書いて、ピアノで鳴らす</b>ところまでやりました。約4分半です。再生中は、いまどの仕掛けが鳴っているかが光ります。</p>
+  </header>
+
+  <section class="player" aria-label="再生">
+    <div class="row">
+      <button class="play" id="play" aria-label="再生"><svg viewBox="0 0 24 24" id="ico"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+      <div class="now"><div class="lbl">いま鳴っているところ</div><div class="nm" id="nowName">▶ を押すと始まります</div></div>
+      <div class="time"><span id="cur">0:00</span> / <span id="dur">4:25</span></div>
+    </div>
+    <div class="map" id="map" role="slider" tabindex="0" aria-label="再生位置（左右キーで10秒ずつ移動）" aria-valuemin="0" aria-valuemax="265" aria-valuenow="0">
+      <div class="done" id="done"></div><div class="head" id="head"></div>
+    </div>
+    <div class="pins" id="pins"></div>
+    <div class="legend">
+      <span><i style="background:var(--jb)"></i>ジングルベル</span>
+      <span><i style="background:var(--sn)"></i>きよしこの夜</span>
+      <span><i style="background:var(--ode)"></i>喜びの歌</span>
+      <span><i style="background:var(--ht)"></i>蛍の光</span>
+      <span><i style="background:repeating-linear-gradient(45deg,#c3c9d4 0 3px,#d3d8e1 3px 6px)"></i>前奏・つなぎ・結び</span>
+    </div>
+    <audio id="au" src="medley.mp3" preload="metadata"></audio>
+  </section>
+
+  <h2>構成の地図（押すとそこから再生）</h2>
+  <ul class="secs" id="secs"></ul>
+
+  <h2>こだわったところ</h2>
+  <div class="points">
+    <div class="pt"><b>① 伏線と回収</b><p>最初の10秒で、最後の曲「蛍の光」をオルゴールのように少しだけ聞かせています。3分あまり後、本編でその旋律が全部そろいます。</p></div>
+    <div class="pt"><b>② ジングルベルが2回戻ってくる</b><p>「きよしこの夜」の終わりに遠くの鈴として一度、曲のいちばん最後にもう一度。はじまりの曲で幕を閉じます。</p></div>
+    <div class="pt"><b>③ 調のつなぎ</b><p>ヘ長調 → 変ロ長調 → ニ長調。ジングルベルの最後の和音に1音足して静かな曲へ、変ロの和音から半音下へすべって明るい曲へ、と無理なくつないでいます。</p></div>
+    <div class="pt"><b>④ 喜びの歌は、低音から</b><p>交響曲第九でも、この旋律は最初チェロとコントラバスだけで静かに現れます。それにならって、左手の低音だけで始め、和音、オクターブと少しずつ厚くしました。</p></div>
+  </div>
+
+  <h2>使った曲</h2>
+  <table>
+    <tr><th>曲</th><th>作曲</th></tr>
+    <tr><td>ジングルベル</td><td>J. ピアポント（1857年）</td></tr>
+    <tr><td>きよしこの夜</td><td>F. グルーバー（1818年）</td></tr>
+    <tr><td>喜びの歌（交響曲第9番より）</td><td>L. v. ベートーヴェン（1824年）</td></tr>
+    <tr><td>蛍の光</td><td>スコットランド民謡</td></tr>
+  </table>
+  <p class="note">どれも作曲者の著作権の保護期間が切れた曲です。歌詞は使っていません（「きよしこの夜」の日本語の歌詞などは、まだ保護期間中のものがあります）。</p>
+  <p class="note">これはその場の即興演奏ではありません。AIが曲順・つなぎ・仕掛けを考えて楽譜を書き、その楽譜を楽譜ソフト MuseScore 4 のピアノ音源（Muse Sounds）で鳴らしたものです。</p>
+
+  <footer>AIの回し者 〜教務主任・三浦のつぶやき〜 No.148 のおまけページ　／　編曲：クロコ（Claude）</footer>
+</div>
+
+<script>
+const S = [
+  {t:0,     s:'link', h:'前奏', tag:'伏線', p:'最後の曲「蛍の光」の頭を、オルゴールのように少しだけ。ここではまだ曲名は言いません。'},
+  {t:12.83, s:'jb',   h:'ジングルベル', p:'元気に開幕。左手は「ブン・チャッ」と弾むリズム。'},
+  {t:40.66, s:'jb',   h:'ジングルベル（もう一度）', p:'後半をオクターブ上で、和音を厚くしてもう一度。'},
+  {t:54.57, s:'link', h:'つなぎ', p:'ジングルベルの頭をゆっくりにして、和音に1音足し、静かな曲の入口へ。'},
+  {t:61.45, s:'sn',   h:'きよしこの夜', p:'3拍子。左手は、ゆりかごのような分散和音です。'},
+  {t:117.22,s:'sn',   h:'遠くの鈴', tag:'リバイバル', p:'曲の終わりに、高い音でジングルベルの頭がちらっと。そりの鈴が遠くを通り過ぎるイメージです。'},
+  {t:126.43,s:'link', h:'つなぎ', p:'変ロの和音から半音下へすべって、明るいニ長調へ。'},
+  {t:130.43,s:'ode',  h:'喜びの歌：低音だけで', p:'第九と同じく、低音だけでそっと始めます。'},
+  {t:149.63,s:'ode',  h:'喜びの歌：和音をつけて', p:'音域が上がり、和音がついて仲間が増えていきます。'},
+  {t:168.83,s:'ode',  h:'喜びの歌：オクターブで大きく', p:'いちばんの盛り上がり。最後の音から、そのまま次の曲の1音目へ。'},
+  {t:188.43,s:'ht',   h:'蛍の光', tag:'回収', p:'前奏で少しだけ聞かせた旋律が、ここで全部そろいます。英語圏では年越しに歌われる曲です。'},
+  {t:215.09,s:'ht',   h:'蛍の光：サビ', p:'オクターブで大きく歌い、ゆっくりとしめくくります。'},
+  {t:244.36,s:'link', h:'結び', tag:'リバイバル', p:'最初の曲、ジングルベルの頭がもう一度。はじまりの曲で幕を閉じます。'},
+];
+const COL = {jb:'var(--jb)', sn:'var(--sn)', ode:'var(--ode)', ht:'var(--ht)', link:''};
+const SHORT = {jb:'ジングルベル', sn:'きよしこの夜', ode:'喜びの歌', ht:'蛍の光', link:''};
+const au = document.getElementById('au'), map = document.getElementById('map'), pins = document.getElementById('pins');
+let D = 265;
+const fmt = s => Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
+
+function draw(){
+  map.querySelectorAll('.seg').forEach(e => e.remove()); pins.innerHTML = '';
+  // 同じ曲の続きはまとめて1本に
+  const blocks = [];
+  S.forEach((x,i) => {
+    const end = i+1 < S.length ? S[i+1].t : D;
+    const last = blocks[blocks.length-1];
+    if (last && last.s === x.s && x.s !== 'link') last.e = end; else blocks.push({s:x.s, b:x.t, e:end});
+  });
+  blocks.forEach(b => {
+    const d = document.createElement('div');
+    d.className = 'seg' + (b.s === 'link' ? ' link' : '');
+    d.style.left = (b.b/D*100) + '%'; d.style.width = ((b.e-b.b)/D*100) + '%';
+    if (COL[b.s]) d.style.background = COL[b.s];
+    d.innerHTML = '<span>' + SHORT[b.s] + '</span>';
+    map.insertBefore(d, map.firstChild);
+  });
+  S.forEach(x => { if (!x.tag) return;
+    const p = document.createElement('div'); p.className = 'pin';
+    p.style.left = Math.min(Math.max(x.t/D*100, 4), 96) + '%'; p.textContent = x.tag; pins.appendChild(p); });
+  document.getElementById('dur').textContent = fmt(D);
+  map.setAttribute('aria-valuemax', Math.round(D));
+}
+
+const list = document.getElementById('secs');
+S.forEach((x,i) => {
+  const li = document.createElement('li');
+  const b = document.createElement('button'); b.className = 'sec'; b.style.setProperty('--c', COL[x.s] || '#a9b0bd');
+  b.innerHTML = '<span class="t">' + fmt(x.t) + '</span><span><span class="h">' + x.h + '</span>' +
+    (x.tag ? '<span class="tag' + (x.tag === '伏線' ? ' k' : '') + '">' + x.tag + '</span>' : '') + '<p>' + x.p + '</p></span>';
+  b.onclick = () => { au.currentTime = x.t + 0.01; au.play(); };
+  li.appendChild(b); list.appendChild(li);
+});
+const btns = list.querySelectorAll('.sec');
+
+function tick(){
+  const t = au.currentTime;
+  document.getElementById('cur').textContent = fmt(t);
+  const r = Math.min(t/D, 1) * 100;
+  document.getElementById('done').style.width = r + '%';
+  document.getElementById('head').style.left = 'calc(' + r + '% - 1px)';
+  map.setAttribute('aria-valuenow', Math.round(t));
+  let k = 0; S.forEach((x,i) => { if (t >= x.t - 0.05) k = i; });
+  if (t > 0 || !au.paused) document.getElementById('nowName').textContent = S[k].h + (S[k].tag ? '［' + S[k].tag + '］' : '');
+  btns.forEach((b,i) => b.classList.toggle('on', i === k && (t > 0 || !au.paused)));
+}
+function setIcon(){
+  document.getElementById('ico').innerHTML = au.paused ? '<path d="M7 4.5v15l13-7.5z"/>' : '<path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/>';
+  document.getElementById('play').setAttribute('aria-label', au.paused ? '再生' : '一時停止');
+}
+document.getElementById('play').onclick = () => au.paused ? au.play() : au.pause();
+au.addEventListener('play', setIcon); au.addEventListener('pause', setIcon);
+au.addEventListener('timeupdate', tick);
+au.addEventListener('loadedmetadata', () => { if (isFinite(au.duration)) { D = au.duration; draw(); tick(); } });
+map.addEventListener('click', e => { const r = map.getBoundingClientRect(); au.currentTime = (e.clientX - r.left) / r.width * D; tick(); });
+map.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') { au.currentTime = Math.min(D, au.currentTime + 10); e.preventDefault(); }
+  if (e.key === 'ArrowLeft') { au.currentTime = Math.max(0, au.currentTime - 10); e.preventDefault(); }
+  if (e.key === ' ' || e.key === 'Enter') { au.paused ? au.play() : au.pause(); e.preventDefault(); }
+  tick();
+});
+draw();
+</script>
+</body>
+</html>
