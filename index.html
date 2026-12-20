@@ -75,16 +75,16 @@
   <header>
     <div class="kicker">AIの回し者 No.148 ── 実験のおまけ</div>
     <h1>冬のメドレー<small style="font-size:18px;color:var(--enji);margin-left:10px">ジャズ版</small></h1>
-    <p class="lead">著作権の切れた4曲を、AI（クロコ＝Claude）が<b>ジャズ風に構成して、楽譜に書いて、ピアノで鳴らす</b>ところまでやりました。約2分半です。再生中は、いまどの仕掛けが鳴っているかが光ります。</p>
+    <p class="lead">著作権の切れた4曲を、AI（クロコ＝Claude）が<b>ジャズ風に構成して、楽譜に書いて、ピアノで鳴らす</b>ところまでやりました。約3分です。再生中は、いまどの仕掛けが鳴っているかが光ります。</p>
   </header>
 
   <section class="player" aria-label="再生">
     <div class="row">
       <button class="play" id="play" aria-label="再生"><svg viewBox="0 0 24 24" id="ico"><path d="M7 4.5v15l13-7.5z"/></svg></button>
       <div class="now"><div class="lbl">いま鳴っているところ</div><div class="nm" id="nowName">▶ を押すと始まります</div></div>
-      <div class="time"><span id="cur">0:00</span> / <span id="dur">2:32</span></div>
+      <div class="time"><span id="cur">0:00</span> / <span id="dur">2:50</span></div>
     </div>
-    <div class="map" id="map" role="slider" tabindex="0" aria-label="再生位置（左右キーで10秒ずつ移動）" aria-valuemin="0" aria-valuemax="152" aria-valuenow="0">
+    <div class="map" id="map" role="slider" tabindex="0" aria-label="再生位置（左右キーで10秒ずつ移動）" aria-valuemin="0" aria-valuemax="170" aria-valuenow="0">
       <div class="done" id="done"></div><div class="head" id="head"></div>
     </div>
     <div class="pins" id="pins"></div>
@@ -133,17 +133,18 @@ const S = [
   {t:70.64, s:'sn',   h:'遠くの鈴', tag:'リバイバル', p:'曲の終わりに、高い音でジングルベルの頭がちらっと。'},
   {t:74.24, s:'link', h:'つなぎ', p:'変ロの和音から半音下へすべって、ニ長調へ。'},
   {t:75.84, s:'ode',  h:'喜びの歌：ブギウギで', p:'左手が同じ形をくり返して転がる「ブギウギ」。いちばん派手なところです。'},
-  {t:99.84, s:'ode',  h:'喜びの歌：オクターブで、最後はブレイク', p:'さらに大きく。最後は全員でピタッと止まる「ブレイク」。その最後の1音が、次の曲の1音目です。'},
-  {t:111.84,s:'ht',   h:'蛍の光', tag:'回収', p:'前奏で少しだけ聞かせた旋律が、ここで全部そろいます。英語圏では年越しに歌われる曲です。'},
-  {t:121.84,s:'ht',   h:'サビの前で半音上げる', tag:'転調', p:'サビの直前で調を半音上げて、もうひと盛り上がり。'},
-  {t:123.26,s:'ht',   h:'蛍の光：サビ', p:'変ホ長調で、ブロックコードの最高潮。'},
-  {t:133.26,s:'ht',   h:'タグ', p:'ジャズのエンディングの定番。締めのフレーズを、和音を変えてもう2回くり返します。'},
-  {t:136.18,s:'link', h:'結び', tag:'リバイバル', p:'最初の曲、ジングルベルの頭を全部の指で大きく。駆け上がって、きらきらの和音で幕。'},
+  {t:99.84, s:'ode',  h:'喜びの歌：12小節のブギウギ・ソロ', p:'ブルースの形で12小節。旋律の切れ端と、はねる和音の合いの手（半音下からすべり込むブルーノート入り）を交互に。'},
+  {t:117.84,s:'ode',  h:'喜びの歌：オクターブで、最後はブレイク', p:'さらに大きく。最後は全員でピタッと止まる「ブレイク」。その最後の1音が、次の曲の1音目です。'},
+  {t:129.84,s:'ht',   h:'蛍の光', tag:'回収', p:'前奏で少しだけ聞かせた旋律が、ここで全部そろいます。英語圏では年越しに歌われる曲です。'},
+  {t:139.84,s:'ht',   h:'サビの前で半音上げる', tag:'転調', p:'サビの直前で調を半音上げて、もうひと盛り上がり。'},
+  {t:141.26,s:'ht',   h:'蛍の光：サビ', p:'変ホ長調で、ブロックコードの最高潮。'},
+  {t:151.26,s:'ht',   h:'タグ', p:'ジャズのエンディングの定番。締めのフレーズを、和音を変えてもう2回くり返します。'},
+  {t:154.18,s:'link', h:'結び', tag:'リバイバル', p:'最初の曲、ジングルベルの頭を全部の指で大きく。駆け上がって、きらきらの和音で幕。'},
 ];
 const COL = {jb:'var(--jb)', sn:'var(--sn)', ode:'var(--ode)', ht:'var(--ht)', link:''};
 const SHORT = {jb:'ジングルベル', sn:'きよしこの夜', ode:'喜びの歌', ht:'蛍の光', link:''};
 const au = document.getElementById('au'), map = document.getElementById('map'), pins = document.getElementById('pins');
-let D = 152;
+let D = 170;
 const fmt = s => Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
 
 function draw(){
