@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>冬のメドレー ── AIが構成して、演奏まで</title>
+<title>冬のメドレー（ジャズ版）── AIが構成して、演奏まで</title>
 <style>
   :root{
     --navy:#1C3057; --enji:#7B1F2E; --navybg:#E8EDF4; --enjibg:#F7ECEA;
@@ -74,17 +74,17 @@
 <div class="wrap">
   <header>
     <div class="kicker">AIの回し者 No.148 ── 実験のおまけ</div>
-    <h1>冬のメドレー</h1>
-    <p class="lead">著作権の切れた4曲を、AI（クロコ＝Claude）が<b>構成して、楽譜に書いて、ピアノで鳴らす</b>ところまでやりました。約4分半です。再生中は、いまどの仕掛けが鳴っているかが光ります。</p>
+    <h1>冬のメドレー<small style="font-size:18px;color:var(--enji);margin-left:10px">ジャズ版</small></h1>
+    <p class="lead">著作権の切れた4曲を、AI（クロコ＝Claude）が<b>ジャズ風に構成して、楽譜に書いて、ピアノで鳴らす</b>ところまでやりました。約2分半です。再生中は、いまどの仕掛けが鳴っているかが光ります。</p>
   </header>
 
   <section class="player" aria-label="再生">
     <div class="row">
       <button class="play" id="play" aria-label="再生"><svg viewBox="0 0 24 24" id="ico"><path d="M7 4.5v15l13-7.5z"/></svg></button>
       <div class="now"><div class="lbl">いま鳴っているところ</div><div class="nm" id="nowName">▶ を押すと始まります</div></div>
-      <div class="time"><span id="cur">0:00</span> / <span id="dur">4:25</span></div>
+      <div class="time"><span id="cur">0:00</span> / <span id="dur">2:32</span></div>
     </div>
-    <div class="map" id="map" role="slider" tabindex="0" aria-label="再生位置（左右キーで10秒ずつ移動）" aria-valuemin="0" aria-valuemax="265" aria-valuenow="0">
+    <div class="map" id="map" role="slider" tabindex="0" aria-label="再生位置（左右キーで10秒ずつ移動）" aria-valuemin="0" aria-valuemax="152" aria-valuenow="0">
       <div class="done" id="done"></div><div class="head" id="head"></div>
     </div>
     <div class="pins" id="pins"></div>
@@ -103,10 +103,10 @@
 
   <h2>こだわったところ</h2>
   <div class="points">
-    <div class="pt"><b>① 伏線と回収</b><p>最初の10秒で、最後の曲「蛍の光」をオルゴールのように少しだけ聞かせています。3分あまり後、本編でその旋律が全部そろいます。</p></div>
-    <div class="pt"><b>② ジングルベルが2回戻ってくる</b><p>「きよしこの夜」の終わりに遠くの鈴として一度、曲のいちばん最後にもう一度。はじまりの曲で幕を閉じます。</p></div>
-    <div class="pt"><b>③ 調のつなぎ</b><p>ヘ長調 → 変ロ長調 → ニ長調。ジングルベルの最後の和音に1音足して静かな曲へ、変ロの和音から半音下へすべって明るい曲へ、と無理なくつないでいます。</p></div>
-    <div class="pt"><b>④ 喜びの歌は、低音から</b><p>交響曲第九でも、この旋律は最初チェロとコントラバスだけで静かに現れます。それにならって、左手の低音だけで始め、和音、オクターブと少しずつ厚くしました。</p></div>
+    <div class="pt"><b>① 4曲を、4つのジャズのスタイルで</b><p>スイング → ジャズワルツ → ブギウギ → スイングと、曲ごとにノリを変えています。</p></div>
+    <div class="pt"><b>② 伏線と回収</b><p>最初の10秒で、最後の曲「蛍の光」をちらっと聞かせています。約2分後、本編でその旋律が全部そろいます。</p></div>
+    <div class="pt"><b>③ 転調で、だんだん上へ</b><p>ヘ長調 → 変ロ長調 → ニ長調、そして最後のサビで半音上の変ホ長調へ。曲が変わるたびに景色が変わります。</p></div>
+    <div class="pt"><b>④ ジングルベルが2回戻ってくる</b><p>「きよしこの夜」の終わりに遠くの鈴として一度、いちばん最後に大きくもう一度。はじまりの曲で幕を閉じます。</p></div>
   </div>
 
   <h2>使った曲</h2>
@@ -125,24 +125,25 @@
 
 <script>
 const S = [
-  {t:0,     s:'link', h:'前奏', tag:'伏線', p:'最後の曲「蛍の光」の頭を、オルゴールのように少しだけ。ここではまだ曲名は言いません。'},
-  {t:12.83, s:'jb',   h:'ジングルベル', p:'元気に開幕。左手は「ブン・チャッ」と弾むリズム。'},
-  {t:40.66, s:'jb',   h:'ジングルベル（もう一度）', p:'後半をオクターブ上で、和音を厚くしてもう一度。'},
-  {t:54.57, s:'link', h:'つなぎ', p:'ジングルベルの頭をゆっくりにして、和音に1音足し、静かな曲の入口へ。'},
-  {t:61.45, s:'sn',   h:'きよしこの夜', p:'3拍子。左手は、ゆりかごのような分散和音です。'},
-  {t:117.22,s:'sn',   h:'遠くの鈴', tag:'リバイバル', p:'曲の終わりに、高い音でジングルベルの頭がちらっと。そりの鈴が遠くを通り過ぎるイメージです。'},
-  {t:126.43,s:'link', h:'つなぎ', p:'変ロの和音から半音下へすべって、明るいニ長調へ。'},
-  {t:130.43,s:'ode',  h:'喜びの歌：低音だけで', p:'第九と同じく、低音だけでそっと始めます。'},
-  {t:149.63,s:'ode',  h:'喜びの歌：和音をつけて', p:'音域が上がり、和音がついて仲間が増えていきます。'},
-  {t:168.83,s:'ode',  h:'喜びの歌：オクターブで大きく', p:'いちばんの盛り上がり。最後の音から、そのまま次の曲の1音目へ。'},
-  {t:188.43,s:'ht',   h:'蛍の光', tag:'回収', p:'前奏で少しだけ聞かせた旋律が、ここで全部そろいます。英語圏では年越しに歌われる曲です。'},
-  {t:215.09,s:'ht',   h:'蛍の光：サビ', p:'オクターブで大きく歌い、ゆっくりとしめくくります。'},
-  {t:244.36,s:'link', h:'結び', tag:'リバイバル', p:'最初の曲、ジングルベルの頭がもう一度。はじまりの曲で幕を閉じます。'},
+  {t:0,     s:'link', h:'前奏', tag:'伏線', p:'最後の曲「蛍の光」の頭を、ジャズの和音（9度・13度）でしっとり。最後は一気に駆け上がって本編へ。'},
+  {t:9.11,  s:'jb',   h:'ジングルベル：スイングで', p:'はねる8分（スイング）と、1拍ずつ歩くベース。ところどころ、半音下からすべり込む「ブルーノート」の飾りを入れています。'},
+  {t:30.93, s:'jb',   h:'ジングルベル：ブロックコードで', p:'旋律をオクターブにして間に和音をはさむ「ブロックコード」で派手に。最後はピタッと止めて駆け下ります。'},
+  {t:41.84, s:'sn',   h:'きよしこの夜：ジャズワルツで', p:'3拍子のまま、ジャズの和音でテンポよく。'},
+  {t:61.04, s:'sn',   h:'きよしこの夜：後半はオクターブで', p:'旋律をオクターブにして、ぐっと華やかに。'},
+  {t:70.64, s:'sn',   h:'遠くの鈴', tag:'リバイバル', p:'曲の終わりに、高い音でジングルベルの頭がちらっと。'},
+  {t:74.24, s:'link', h:'つなぎ', p:'変ロの和音から半音下へすべって、ニ長調へ。'},
+  {t:75.84, s:'ode',  h:'喜びの歌：ブギウギで', p:'左手が同じ形をくり返して転がる「ブギウギ」。いちばん派手なところです。'},
+  {t:99.84, s:'ode',  h:'喜びの歌：オクターブで、最後はブレイク', p:'さらに大きく。最後は全員でピタッと止まる「ブレイク」。その最後の1音が、次の曲の1音目です。'},
+  {t:111.84,s:'ht',   h:'蛍の光', tag:'回収', p:'前奏で少しだけ聞かせた旋律が、ここで全部そろいます。英語圏では年越しに歌われる曲です。'},
+  {t:121.84,s:'ht',   h:'サビの前で半音上げる', tag:'転調', p:'サビの直前で調を半音上げて、もうひと盛り上がり。'},
+  {t:123.26,s:'ht',   h:'蛍の光：サビ', p:'変ホ長調で、ブロックコードの最高潮。'},
+  {t:133.26,s:'ht',   h:'タグ', p:'ジャズのエンディングの定番。締めのフレーズを、和音を変えてもう2回くり返します。'},
+  {t:136.18,s:'link', h:'結び', tag:'リバイバル', p:'最初の曲、ジングルベルの頭を全部の指で大きく。駆け上がって、きらきらの和音で幕。'},
 ];
 const COL = {jb:'var(--jb)', sn:'var(--sn)', ode:'var(--ode)', ht:'var(--ht)', link:''};
 const SHORT = {jb:'ジングルベル', sn:'きよしこの夜', ode:'喜びの歌', ht:'蛍の光', link:''};
 const au = document.getElementById('au'), map = document.getElementById('map'), pins = document.getElementById('pins');
-let D = 265;
+let D = 152;
 const fmt = s => Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
 
 function draw(){
@@ -162,9 +163,14 @@ function draw(){
     d.innerHTML = '<span>' + SHORT[b.s] + '</span>';
     map.insertBefore(d, map.firstChild);
   });
+  // 近すぎる札は2段目に下げる
+  const W = map.clientWidth || 600; let lastPx = -999, row = 0, rows = 1;
   S.forEach(x => { if (!x.tag) return;
+    const pct = Math.min(Math.max(x.t/D*100, 4), 96), px = pct/100*W;
+    row = (px - lastPx < 12 * x.tag.length + 14 && row === 0) ? 1 : 0; lastPx = px; rows = Math.max(rows, row + 1);
     const p = document.createElement('div'); p.className = 'pin';
-    p.style.left = Math.min(Math.max(x.t/D*100, 4), 96) + '%'; p.textContent = x.tag; pins.appendChild(p); });
+    p.style.left = pct + '%'; p.style.top = (row * 26) + 'px'; p.textContent = x.tag; pins.appendChild(p); });
+  pins.style.height = (rows * 26) + 'px';
   document.getElementById('dur').textContent = fmt(D);
   map.setAttribute('aria-valuemax', Math.round(D));
 }
@@ -207,6 +213,7 @@ map.addEventListener('keydown', e => {
   tick();
 });
 draw();
+addEventListener('resize', draw);
 </script>
 </body>
 </html>
